@@ -16,12 +16,7 @@ urlpatterns = [
         success_url=reverse_lazy('login'),
     ), name='registration'),
     path('pages/', include('pages.urls', namespace='pages')),
-    # Можно лучше:
-    # Объяснить, что чтобы случайно не затереть стандартные урлы - наши
-    # нужно перенести в конец
 
-    # Надо исправить:
-    # Урлы приложения blog подключаются именно таким образом и никак иначе.
     path('', include('blog.urls', namespace='blog')),
 ]
 
