@@ -33,7 +33,9 @@ def paginate(request, posts):
 def posts_with_counts():
     return Post.objects.select_related(
         'author', 'category', 'location',
-    ).annotate(comment_count=Count('comments')).order_by('-pub_date', '-pk')
+    ).annotate(
+        comment_count=Count('comments', filter=Q(comments__is_published=True)),
+    ).order_by('-pub_date', '-pk')
 
 
 def visible_post(request, post_id):
@@ -46,7 +48,8 @@ def visible_post(request, post_id):
 
 def can_comment(post):
     return (
-        post.is_published and post.category is not None
+        post.is_published and post.pub_date <= now()
+        and post.category is not None
         and post.category.is_published
     )
 
@@ -55,7 +58,9 @@ def render_post_detail(request, post, form):
     return render(request, 'blog/detail.html', {
         'post': post,
         'form': form,
-        'comments': post.comments.select_related('author'),
+        'comments': post.comments.filter(
+            is_published=True,
+        ).select_related('author'),
         'can_comment': can_comment(post),
     })
 
@@ -162,6 +167,7 @@ def edit_comment(request, post_id, comment_id):
     post = visible_post(request, post_id)
     comment = get_object_or_404(
         Comment, pk=comment_id, post=post, author=request.user,
+        is_published=True,
     )
     form = CommentForm(request.POST or None, instance=comment)
     if form.is_valid():
@@ -178,6 +184,7 @@ def delete_comment(request, post_id, comment_id):
     post = visible_post(request, post_id)
     comment = get_object_or_404(
         Comment, pk=comment_id, post=post, author=request.user,
+        is_published=True,
     )
     if request.method == 'POST':
         comment.delete()

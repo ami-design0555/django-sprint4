@@ -82,6 +82,7 @@ class Comment(models.Model):
         related_name='comments',
     )
     text = models.TextField('Текст комментария')
+    is_published = models.BooleanField('Опубликовано', default=True)
     created_at = models.DateTimeField('Добавлено', auto_now_add=True)
 
     class Meta:

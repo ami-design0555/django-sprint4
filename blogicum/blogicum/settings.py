@@ -83,7 +83,7 @@ AUTH_PASSWORD_VALIDATORS = [
 
 LANGUAGE_CODE = 'ru-RU'
 
-TIME_ZONE = 'Asia/Irkutsk'
+TIME_ZONE = 'Europe/Saratov'
 
 USE_I18N = True
 
